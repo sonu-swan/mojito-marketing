@@ -10,6 +10,6 @@ test('leads today is counted from the database, by IST day', async () => {
 
   const res = await t.request('/api/stats'); // this server did not receive these leads
 
+    await t.close(); 
   assert.equal(res.body.leadsToday, 1);
-  await t.close();
 });
