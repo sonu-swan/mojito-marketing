@@ -27,3 +27,18 @@ Fix
 
 Test
 The test puts leads straight into the database and expects the counter to include only today's lead.
+
+
+## Problem 3: Leads list takes several seconds to load
+
+How I found it
+The report said the list became slow as leads increased. I looked at the GET /api/leads route in server/app.js and saw database queries inside a loop. I used AI help to find the fix.
+
+Cause
+The route ran one query for the list and then up to two more for every lead (owner name and notes count). The README says each query takes about 10 ms, so a few hundred leads took several seconds.
+
+Fix
+I replaced the loop with one query that gets the leads, owner names and notes counts together.
+
+Test
+The test counts the database queries for 20 leads. It expects only 2 and also checks that the owner name and notes count are still correct.
