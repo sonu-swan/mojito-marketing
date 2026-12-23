@@ -44,24 +44,25 @@ export function createApp({
     }
     const leadTeam = TEAMS.includes(team) ? team : "sales";
 
-    await mailer.send({
-      to: email,
-      subject: "Thanks for your enquiry",
-      body: `Hi ${name.trim()}, thanks for getting in touch. Our ${leadTeam} team will reply shortly.`,
-    });
-
+      // Save first. The unique index on submission_id rejects repeat sends.
     const result = db
       .prepare(
-        "INSERT INTO leads (name, email, phone, message, team, submission_id) VALUES (?, ?, ?, ?, ?, ?)",
+        `INSERT INTO leads (name, email, phone, message, team, submission_id) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (submission_id) DO NOTHING`,
       )
-      .run(
-        name.trim(),
-        email.trim(),
-        phone ?? null,
-        message.trim(),
-        leadTeam,
-        submission_id ?? null,
-      );
+      .run(name.trim(), email.trim(), phone ?? null, message.trim(), leadTeam, submission_id ?? null);
+
+    if (result.changes === 0) return res.status(200).json({ duplicate: true });
+
+    try {
+      await mailer.send({
+        to: email,
+        subject: "Thanks for your enquiry",
+        body: `Hi ${name.trim()}, thanks for getting in touch. Our ${leadTeam} team will reply shortly.`,
+      });
+    } catch (err) {
+      console.error("Thank-you email failed", err); // the lead is already saved
+    }
 
     res.status(201).json({ id: Number(result.lastInsertRowid) });
   });

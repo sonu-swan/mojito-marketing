@@ -77,3 +77,19 @@ Test
 The test adds a note before migration 003, runs the remaining migrations and checks that the text is still there.
 
 
+## Problem 6: Duplicate lead and thank-you email
+
+How I found it
+Users said they got the thank-you message twice. The README says mobile users often tap Send more than once. I read the POST /api/leads route and used AI help to find the fix.
+
+Cause
+The form sends a submission_id, but the server never checked it. Every repeat created a new lead and sent a new email.
+
+Fix
+Migration 005 makes submission_id unique. The server saves the lead first and sends the email only for a new lead. For old repeats, it keeps the leads and only clears the repeated id.
+
+Test
+The test sends the same form three times at once and expects one lead and one email.
+
+Not fixed
+If the email fails, the lead is saved but the email is not sent again.
