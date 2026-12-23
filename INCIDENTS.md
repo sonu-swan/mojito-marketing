@@ -60,3 +60,20 @@ The test signs in as a sales manager and checks the list, opening an Accounts le
 
 Not fixed
 There is no real login. The server trusts the user ID sent by the browser.
+
+
+## Problem 5: Notes are empty after the latest migration
+
+How I found it
+The report pointed to the latest migration, so I read 003_notes_content.sql. I used AI help to find the cause and the fix.
+
+Cause
+Migration 003 added an empty content column, but copied text only where content was NOT NULL. No row matched, so nothing was copied.
+
+Fix
+I added migration 004 to copy the old notes into content. I also updated seed.js to fill content. I did not edit 003 because it already ran in production.
+
+Test
+The test adds a note before migration 003, runs the remaining migrations and checks that the text is still there.
+
+
