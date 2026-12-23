@@ -42,3 +42,21 @@ I replaced the loop with one query that gets the leads, owner names and notes co
 
 Test
 The test counts the database queries for 20 leads. It expects only 2 and also checks that the owner name and notes count are still correct.
+
+
+## Problem 4: Sales manager can see Accounts leads
+
+How I found it
+The report said a sales manager could see Accounts leads. I checked server/lib/access.js, which decides who sees what. I used AI help to find the cause and the fix.
+
+Cause
+Managers were treated like admins and got every lead. Also, opening a lead or adding a note by its ID did not check the team at all.
+
+Fix
+Managers now get only their own team's leads. The open-lead and add-note routes use the same rule and return 404 for other teams.
+
+Test
+The test signs in as a sales manager and checks the list, opening an Accounts lead and adding a note to it. While I was fixing this, the test failed because the lead could still be opened by ID.
+
+Not fixed
+There is no real login. The server trusts the user ID sent by the browser.
