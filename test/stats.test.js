@@ -8,7 +8,7 @@ test('leads today is counted from the database, by IST day', async () => {
   add.run('2026-12-22T18:00:00.000Z'); // yesterday, 11:30 PM IST
   add.run('2026-12-22T19:00:00.000Z'); // today, 12:30 AM IST
 
-  const res = await t.request('/api/stats'); // this server did not receive these leads
+  const res = await t.request('/api/stats');
 
     await t.close(); 
   assert.equal(res.body.leadsToday, 1);

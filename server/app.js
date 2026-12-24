@@ -44,7 +44,7 @@ export function createApp({
     }
     const leadTeam = TEAMS.includes(team) ? team : "sales";
 
-      // Save first. The unique index on submission_id rejects repeat sends.
+      
     const result = db
       .prepare(
         `INSERT INTO leads (name, email, phone, message, team, submission_id) VALUES (?, ?, ?, ?, ?, ?)

@@ -17,7 +17,7 @@ I set the test's time zone to UTC and added a lead at 12:30 AM India time. The t
 ## Problem 2: "Leads today" counter drops to zero
 
 How I found it
-The report said it happens only on the live site. I checked how the counter is stored in server/app.js and compared it with the production notes in the README. I used AI help to find the cause and the fix.
+The report said it happens only on the live site. I checked how the counter is stored in server/app.js and compared it with the production notes in the README. 
 
 Cause
 The count was kept in the server's memory. The live site runs several copies of the server, so each had its own count, and it was lost when a copy shut down.
@@ -32,7 +32,7 @@ The test puts leads straight into the database and expects the counter to includ
 ## Problem 3: Leads list takes several seconds to load
 
 How I found it
-The report said the list became slow as leads increased. I looked at the GET /api/leads route in server/app.js and saw database queries inside a loop. I used AI help to find the fix.
+The report said the list became slow as leads increased. I looked at the GET /api/leads route in server/app.js and saw database queries inside a loop.
 
 Cause
 The route ran one query for the list and then up to two more for every lead (owner name and notes count). The README says each query takes about 10 ms, so a few hundred leads took several seconds.
@@ -47,7 +47,7 @@ The test counts the database queries for 20 leads. It expects only 2 and also ch
 ## Problem 4: Sales manager can see Accounts leads
 
 How I found it
-The report said a sales manager could see Accounts leads. I checked server/lib/access.js, which decides who sees what. I used AI help to find the cause and the fix.
+The report said a sales manager could see Accounts leads. I checked server/lib/access.js, which decides who sees what. I used AI help to find the cause.
 
 Cause
 Managers were treated like admins and got every lead. Also, opening a lead or adding a note by its ID did not check the team at all.
@@ -65,7 +65,7 @@ There is no real login. The server trusts the user ID sent by the browser.
 ## Problem 5: Notes are empty after the latest migration
 
 How I found it
-The report pointed to the latest migration, so I read 003_notes_content.sql. I used AI help to find the cause and the fix.
+The report pointed to the latest migration, so I read 003_notes_content.sql find the cause and the fix.
 
 Cause
 Migration 003 added an empty content column, but copied text only where content was NOT NULL. No row matched, so nothing was copied.
